@@ -2,17 +2,17 @@
 POC-01: create Azure SQL contained database user for ADF system-assigned Managed Identity.
 
 Run as the configured Microsoft Entra administrator while connected to the TARGET database.
-Replace <ADF_NAME> before execution.
+Replace adf-azde-poc01-ia26 before execution.
 */
 
 SET NOCOUNT ON;
 GO
 
-DECLARE @adf_name SYSNAME = N'<ADF_NAME>';
+DECLARE @adf_name SYSNAME = N'adf-azde-poc01-ia26';
 
-IF @adf_name = N'<ADF_NAME>' OR @adf_name = N''
+IF @adf_name = N'adf-azde-poc01-ia26' OR @adf_name = N''
 BEGIN
-    THROW 50001, 'Replace <ADF_NAME> with the exact Azure Data Factory resource name before running this script.', 1;
+    THROW 50001, 'Replace adf-azde-poc01-ia26 with the exact Azure Data Factory resource name before running this script.', 1;
 END;
 
 DECLARE @sql NVARCHAR(MAX);
