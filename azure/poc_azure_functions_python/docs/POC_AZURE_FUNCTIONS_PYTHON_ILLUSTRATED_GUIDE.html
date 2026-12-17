@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Azure Functions Python — Illustrated POC Guide</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="guide-style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Azure Functions Python — Illustrated POC Guide</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#azure-functions-python--illustrated-end-to-end-poc-implementation-guide"
+id="toc-azure-functions-python--illustrated-end-to-end-poc-implementation-guide">Azure
+Functions Python — Illustrated End-to-End POC Implementation Guide</a>
+<ul>
+<li><a href="#1-objective-and-architecture"
+id="toc-1-objective-and-architecture">1. Objective and
+architecture</a></li>
+<li><a href="#2-prerequisites" id="toc-2-prerequisites">2.
+Prerequisites</a></li>
+<li><a href="#3-create-the-azure-resource-group-manually"
+id="toc-3-create-the-azure-resource-group-manually">3. Create the Azure
+resource group manually</a></li>
+<li><a href="#4-create-storage-account-manually"
+id="toc-4-create-storage-account-manually">4. Create Storage account
+manually</a></li>
+<li><a href="#5-create-the-function-app-manually"
+id="toc-5-create-the-function-app-manually">5. Create the Function App
+manually</a></li>
+<li><a href="#6-wsl2-setup" id="toc-6-wsl2-setup">6. WSL2 setup</a></li>
+<li><a href="#7-azure-cli-authentication-in-wsl2"
+id="toc-7-azure-cli-authentication-in-wsl2">7. Azure CLI authentication
+in WSL2</a></li>
+<li><a href="#8-build-python-http-function-locally-using-uv"
+id="toc-8-build-python-http-function-locally-using-uv">8. Build Python
+HTTP function locally using uv</a></li>
+<li><a href="#9-local-testing" id="toc-9-local-testing">9. Local
+testing</a></li>
+<li><a
+href="#10-deploy-python-application-to-the-existing-azure-function-app"
+id="toc-10-deploy-python-application-to-the-existing-azure-function-app">10.
+Deploy Python application to the existing Azure Function App</a></li>
+<li><a href="#11-test-azure-hosted-function-via-portal"
+id="toc-11-test-azure-hosted-function-via-portal">11. Test Azure-hosted
+function via Portal</a></li>
+<li><a href="#12-external-rest-api-testing-via-wsl2"
+id="toc-12-external-rest-api-testing-via-wsl2">12. External REST API
+testing via WSL2</a></li>
+<li><a href="#13-application-insights-and-kql"
+id="toc-13-application-insights-and-kql">13. Application Insights and
+KQL</a></li>
+<li><a href="#14-final-test-report" id="toc-14-final-test-report">14.
+Final test report</a></li>
+<li><a
+href="#15-cleanup-permanent-only-after-retaining-required-evidence"
+id="toc-15-cleanup-permanent-only-after-retaining-required-evidence">15.
+Cleanup (permanent; only after retaining required evidence)</a></li>
+<li><a href="#16-troubleshooting-summary"
+id="toc-16-troubleshooting-summary">16. Troubleshooting summary</a></li>
+<li><a href="#17-what-you-learned-and-next-extensions"
+id="toc-17-what-you-learned-and-next-extensions">17. What you learned
+and next extensions</a></li>
+<li><a href="#18-screenshot-reference-index"
+id="toc-18-screenshot-reference-index">18. Screenshot reference
+index</a></li>
+<li><a href="#19-official-documentation"
+id="toc-19-official-documentation">19. Official documentation</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="azure-functions-python--illustrated-end-to-end-poc-implementation-guide">Azure
+Functions Python — Illustrated End-to-End POC Implementation Guide</h1>
+<p><strong>Completed:</strong> 18 December 2026 (IST) ·
+<strong>Level:</strong> Beginner · <strong>Environment:</strong> Windows
++ WSL2 Ubuntu, VS Code, uv, Python 3.12</p>
+<p>This guide documents the actual POC completed in Azure Portal and
+WSL2. It separates verified results from optional troubleshooting and
+expected output. No infrastructure-as-code deployment is required. The
+Azure resources were provisioned manually; only the Python application
+was published by CLI.</p>
+<p><strong>Viewing and recording:</strong> Extract the ZIP first,
+keeping the Markdown and screenshots folder together. The inline focus
+images preserve the original pixels, and each links to a wider
+privacy-redacted capture. Open the HTML companion in your browser for a
+single-column, responsive view. On phones use landscape and tap images
+to zoom; on a laptop use the full-size capture for context. The original
+zoomed-out Review and create screens may still require zooming; the
+adjacent tables give their exact settings. Account headers and sensitive
+identifier fields are removed or masked. POC resource names and labels
+remain.</p>
+<h2 id="1-objective-and-architecture">1. Objective and architecture</h2>
+<p>Build a serverless HTTP API that accepts GET query parameters or POST
+JSON, returns a personalized greeting, uses function-level access keys,
+authenticates to its supporting Azure resources using managed identity,
+and emits telemetry to Application Insights.</p>
+<pre class="mermaid"><code>flowchart LR
+    A[WSL2 / VS Code / uv] --&gt;|Core Tools publish| B[Azure Function App\nFlex Consumption Linux Python 3.12]
+    C[API client / curl] --&gt;|HTTPS + function key| B
+    B --&gt;|HTTP response| C
+    B --&gt;|Managed identity| D[Azure Storage\nHost state and deployment package]
+    B --&gt;|Telemetry via managed identity| E[Application Insights]
+    E --&gt; F[Log Analytics workspace / KQL]</code></pre>
+<p>The function key is a shared secret for API callers; the managed
+identity is a separate mechanism used by the Function App to access
+Azure resources. A key-protected public endpoint is suitable for this
+learning POC, not a complete production identity/access solution.</p>
+<h3 id="11-resources-and-configuration">1.1 Resources and
+configuration</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Actual POC value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Subscription</td>
+<td>irshad-ai-research</td>
+</tr>
+<tr class="even">
+<td>Resource group</td>
+<td>rg-poc-azure-functions-python</td>
+</tr>
+<tr class="odd">
+<td>Azure region</td>
+<td>East US (<code>eastus</code>)</td>
+</tr>
+<tr class="even">
+<td>Storage account</td>
+<td>stpocfuncpython001</td>
+</tr>
+<tr class="odd">
+<td>Function App</td>
+<td>func-poc-python-001</td>
+</tr>
+<tr class="even">
+<td>Hosting plan</td>
+<td>Flex Consumption / Linux / 512 MB</td>
+</tr>
+<tr class="odd">
+<td>Runtime</td>
+<td>Python 3.12 / Functions v4</td>
+</tr>
+<tr class="even">
+<td>App Service plan</td>
+<td>ASP-rgpocazurefunctionspython-960a (generated)</td>
+</tr>
+<tr class="odd">
+<td>Application Insights</td>
+<td>func-poc-python-001</td>
+</tr>
+<tr class="even">
+<td>User-assigned managed identity</td>
+<td>func-poc-python-001-uami</td>
+</tr>
+<tr class="odd">
+<td>Deployment blob container</td>
+<td>app-package-func-poc-python-001-4182709 (generated)</td>
+</tr>
+<tr class="even">
+<td>Function</td>
+<td>HttpExample</td>
+</tr>
+<tr class="odd">
+<td>Additional action group</td>
+<td>Application Insights Smart Detection</td>
+</tr>
+<tr class="even">
+<td>Logs workspace</td>
+<td><code>DefaultWorkspace-&lt;subscription-id&gt;-EUS</code>, in
+DefaultResourceGroup-EUS</td>
+</tr>
+</tbody>
+</table>
+<p>Storage and app names must be globally available when recreating the
+POC; replace names consistently if unavailable. Generated names can
+differ. Subscription and identity identifiers are omitted for
+privacy.</p>
+<p>Tags applied throughout the POC: <code>Environment=Learning</code>,
+<code>Project=Azure-Functions-Python</code>, <code>Purpose=POC</code>,
+<code>Owner=Irshad</code> (replace owner with your own name).</p>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<ul>
+<li>An enabled Azure subscription, and permission to create Azure
+resources and assign the required RBAC roles.</li>
+<li>Ubuntu WSL2 on Windows, native Linux filesystem under
+<code>~/projects/</code>.</li>
+<li>VS Code connected to WSL; Firefox for interactive Azure
+sign-in.</li>
+<li>uv and Python 3.12, Azure CLI, Azure Functions Core Tools v4,
+curl.</li>
+<li>Azure Portal: <a
+href="https://portal.azure.com">https://portal.azure.com</a>.</li>
+</ul>
+<h2 id="3-create-the-azure-resource-group-manually">3. Create the Azure
+resource group manually</h2>
+<ol type="1">
+<li>Sign in to Azure Portal in Firefox.</li>
+<li>Search for <strong>Resource groups</strong> in the top search box
+and select it.</li>
+<li>Click <strong>Create</strong>.</li>
+<li>Choose subscription <code>irshad-ai-research</code>.</li>
+<li>Enter <code>rg-poc-azure-functions-python</code> as the resource
+group name and choose <strong>East US</strong>.</li>
+<li>Add the four tags above if desired. Click <strong>Review +
+create</strong>, then <strong>Create</strong> after validation.</li>
+<li>Open the resource group and verify its name and region.</li>
+</ol>
+<p><strong>Screenshot 01 — Open the newly created resource
+group</strong></p>
+<p><a href="screenshots/01-164714-full.png"><img
+src="screenshots/01-164714-focus.png"
+alt="Open the newly created resource group" /></a></p>
+<p><a href="screenshots/01-164714-full.png">Open full portal
+capture</a></p>
+<h2 id="4-create-storage-account-manually">4. Create Storage account
+manually</h2>
+<p>From the resource group, click <strong>Create</strong>, search
+<strong>Storage account</strong>, select the Microsoft offering, and
+click <strong>Create</strong>. Alternatively open Storage accounts
+directly using the search box.</p>
+<p><strong>Screenshot 02 — Find Storage accounts in Azure
+search</strong></p>
+<p><a href="screenshots/02-164943-full.png"><img
+src="screenshots/02-164943-full.png"
+alt="Find Storage accounts in Azure search" /></a></p>
+<h3 id="41-basics">4.1 Basics</h3>
+<p>Select the subscription and existing POC resource group. Use the
+globally unique name <code>stpocfuncpython001</code>, region East US,
+primary service Azure Blob Storage or Azure Data Lake Storage, Standard
+performance, and locally redundant storage (LRS).</p>
+<p><strong>Screenshot 03 — Storage account: Basics</strong></p>
+<p><a href="screenshots/03-165211-full.png"><img
+src="screenshots/03-165211-focus.png"
+alt="Storage account: Basics" /></a></p>
+<p><a href="screenshots/03-165211-full.png">Open full portal
+capture</a></p>
+<h3 id="42-advanced-through-review">4.2 Advanced through Review</h3>
+<p>Click <strong>Next</strong> for each tab. Use the actual learning POC
+values below (not a production hardening template).</p>
+<table>
+<thead>
+<tr class="header">
+<th>Tab</th>
+<th>Select/verify</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Advanced</td>
+<td>Hierarchical namespace, SFTP, NFS v3, cross-tenant replication
+disabled; Hot tier; SMB encryption in transit enabled</td>
+</tr>
+<tr class="even">
+<td>Networking</td>
+<td>Public network access enabled from all networks; Microsoft network
+routing; no private endpoint</td>
+</tr>
+<tr class="odd">
+<td>Data protection</td>
+<td>Blob, container and file share soft delete enabled with 7 days;
+versioning, change feed, point-in-time restore and version-level
+immutability disabled</td>
+</tr>
+<tr class="even">
+<td>Security</td>
+<td>Require secure transfer enabled; anonymous blob access disabled;
+storage account key access enabled; default Entra authorization in
+portal disabled; minimum TLS 1.2; permitted copy scope from any storage
+account; Defender for Storage unchecked</td>
+</tr>
+<tr class="odd">
+<td>Encryption</td>
+<td>Microsoft-managed keys; CMK support for blobs and files only;
+infrastructure encryption unchecked</td>
+</tr>
+<tr class="even">
+<td>Tags</td>
+<td>Enter the four tags; select all applicable resources</td>
+</tr>
+</tbody>
+</table>
+<p>Click <strong>Review and create</strong>, inspect the configuration
+and click <strong>Create</strong>. Wait for deployment; click <strong>Go
+to resource</strong> and verify the Storage account Overview. Public
+network access does not mean anonymous data access; production
+deployments may need stricter networking, authentication and retention
+controls.</p>
+<p><strong>Screenshot 04 — Storage: Advanced</strong></p>
+<p><a href="screenshots/04-165934-full.png"><img
+src="screenshots/04-165934-focus.png" alt="Storage: Advanced" /></a></p>
+<p><a href="screenshots/04-165934-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 05 — Storage: Networking</strong></p>
+<p><a href="screenshots/05-170449-full.png"><img
+src="screenshots/05-170449-focus.png"
+alt="Storage: Networking" /></a></p>
+<p><a href="screenshots/05-170449-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 06 — Storage: Data protection</strong></p>
+<p><a href="screenshots/06-170932-full.png"><img
+src="screenshots/06-170932-focus.png"
+alt="Storage: Data protection" /></a></p>
+<p><a href="screenshots/06-170932-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 07 — Storage: Security</strong></p>
+<p><a href="screenshots/07-171503-full.png"><img
+src="screenshots/07-171503-focus.png" alt="Storage: Security" /></a></p>
+<p><a href="screenshots/07-171503-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 08 — Storage: Encryption</strong></p>
+<p><a href="screenshots/08-171941-full.png"><img
+src="screenshots/08-171941-focus.png"
+alt="Storage: Encryption" /></a></p>
+<p><a href="screenshots/08-171941-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 09 — Storage: Tags</strong></p>
+<p><a href="screenshots/09-172258-full.png"><img
+src="screenshots/09-172258-focus.png" alt="Storage: Tags" /></a></p>
+<p><a href="screenshots/09-172258-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 10 — Storage: Review and create</strong></p>
+<p><a href="screenshots/10-173121-full.png"><img
+src="screenshots/10-173121-focus.png"
+alt="Storage: Review and create" /></a></p>
+<p><a href="screenshots/10-173121-full.png">Open full portal
+capture</a></p>
+<p><strong>Storage review — focused detail 1</strong></p>
+<p><img src="screenshots/10-173121-detail-1.png"
+alt="Storage review detail 1" /></p>
+<p><strong>Storage review — focused detail 2</strong></p>
+<p><img src="screenshots/10-173121-detail-2.png"
+alt="Storage review detail 2" /></p>
+<p><strong>Storage review — focused detail 3</strong></p>
+<p><img src="screenshots/10-173121-detail-3.png"
+alt="Storage review detail 3" /></p>
+<p><strong>Screenshot 11 — Storage: Deployment in progress</strong></p>
+<p><a href="screenshots/11-173405-full.png"><img
+src="screenshots/11-173405-focus.png"
+alt="Storage: Deployment in progress" /></a></p>
+<p><a href="screenshots/11-173405-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 12 — Storage account: Overview</strong></p>
+<p><a href="screenshots/12-173531-full.png"><img
+src="screenshots/12-173531-focus.png"
+alt="Storage account: Overview" /></a></p>
+<p><a href="screenshots/12-173531-full.png">Open full portal
+capture</a></p>
+<h2 id="5-create-the-function-app-manually">5. Create the Function App
+manually</h2>
+<p>Search <strong>Function App</strong>, select the service, click
+<strong>Create</strong>, select <strong>Flex Consumption</strong>, then
+click <strong>Select</strong>.</p>
+<p><strong>Screenshot 13 — Choose Flex Consumption hosting</strong></p>
+<p><a href="screenshots/13-173844-full.png"><img
+src="screenshots/13-173844-focus.png"
+alt="Choose Flex Consumption hosting" /></a></p>
+<p><a href="screenshots/13-173844-full.png">Open full portal
+capture</a></p>
+<h3 id="51-basics">5.1 Basics</h3>
+<ul>
+<li>Subscription: <code>irshad-ai-research</code></li>
+<li>Resource group: <code>rg-poc-azure-functions-python</code></li>
+<li>Function App name: <code>func-poc-python-001</code></li>
+<li>Region: East US</li>
+<li>Runtime stack: Python; version 3.12</li>
+<li>Instance size: 512 MB</li>
+<li>Zone redundancy: Disabled</li>
+</ul>
+<p>Click <strong>Next: Storage</strong>.</p>
+<p><strong>Screenshot 14 — Function App: Basics</strong></p>
+<p><a href="screenshots/14-174101-full.png"><img
+src="screenshots/14-174101-focus.png"
+alt="Function App: Basics" /></a></p>
+<p><a href="screenshots/14-174101-full.png">Open full portal
+capture</a></p>
+<h3 id="52-storage">5.2 Storage</h3>
+<p>Choose existing <code>stpocfuncpython001</code> instead of the
+proposed new storage account. Leave blob diagnostics on
+<strong>Configure later</strong>. Click <strong>Next:
+Networking</strong>.</p>
+<p><strong>Screenshot 15 — Function App: Storage</strong></p>
+<p><a href="screenshots/15-174403-full.png"><img
+src="screenshots/15-174403-focus.png"
+alt="Function App: Storage" /></a></p>
+<p><a href="screenshots/15-174403-full.png">Open full portal
+capture</a></p>
+<h3 id="53-networking">5.3 Networking</h3>
+<p>Public access On; VNet integration Off. Click <strong>Next:
+Monitoring</strong>.</p>
+<p><strong>Screenshot 16 — Function App: Networking</strong></p>
+<p><a href="screenshots/16-174747-full.png"><img
+src="screenshots/16-174747-focus.png"
+alt="Function App: Networking" /></a></p>
+<p><a href="screenshots/16-174747-full.png">Open full portal
+capture</a></p>
+<h3 id="54-monitoring">5.4 Monitoring</h3>
+<p>Enable Application Insights Yes; keep suggested new
+<code>func-poc-python-001</code> in East US. Click <strong>Next: Durable
+Functions</strong>.</p>
+<p><strong>Screenshot 17 — Function App: Monitoring</strong></p>
+<p><a href="screenshots/17-174950-full.png"><img
+src="screenshots/17-174950-focus.png"
+alt="Function App: Monitoring" /></a></p>
+<p><a href="screenshots/17-174950-full.png">Open full portal
+capture</a></p>
+<h3 id="55-durable-functions-and-deployment">5.5 Durable Functions and
+Deployment</h3>
+<p>Leave <strong>Create a Durable Task Scheduler resource</strong>
+unchecked. Click Next. Continuous deployment remains disabled, GitHub
+fields unchanged, basic authentication disabled. Click <strong>Next:
+Authentication</strong>.</p>
+<p><strong>Screenshot 18 — Function App: Durable Functions</strong></p>
+<p><a href="screenshots/18-175243-full.png"><img
+src="screenshots/18-175243-focus.png"
+alt="Function App: Durable Functions" /></a></p>
+<p><a href="screenshots/18-175243-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 19 — Function App: Deployment</strong></p>
+<p><a href="screenshots/19-175609-full.png"><img
+src="screenshots/19-175609-focus.png"
+alt="Function App: Deployment" /></a></p>
+<p><a href="screenshots/19-175609-full.png">Open full portal
+capture</a></p>
+<h3 id="56-authentication-and-role-assignments">5.6 Authentication and
+role assignments</h3>
+<p>Change all three resource authentication dropdowns from Secrets to
+<strong>Managed identity</strong>. Select the suggested new
+user-assigned identity <code>func-poc-python-001-uami</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Resource</th>
+<th>Minimum role shown by portal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Host storage (AzureWebJobsStorage)</td>
+<td>Storage Blob Data Owner</td>
+</tr>
+<tr class="even">
+<td>Deployment storage</td>
+<td>Storage Blob Data Contributor</td>
+</tr>
+<tr class="odd">
+<td>Application Insights</td>
+<td>Monitoring Metrics Publisher</td>
+</tr>
+</tbody>
+</table>
+<p>Azure Portal indicated that suggested roles would be automatically
+assigned for the new identity. Deployment details later showed
+successful role assignment templates. Other trigger types may require
+additional permissions; do not grant unnecessary roles.</p>
+<p><strong>Screenshot 20 — Authentication initially using Secrets
+(change these)</strong></p>
+<p><a href="screenshots/20-175933-full.png"><img
+src="screenshots/20-175933-focus.png"
+alt="Authentication initially using Secrets (change these)" /></a></p>
+<p><a href="screenshots/20-175933-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 21 — Authentication with managed identity and
+minimum roles</strong></p>
+<p><a href="screenshots/21-180346-full.png"><img
+src="screenshots/21-180346-focus.png"
+alt="Authentication with managed identity and minimum roles" /></a></p>
+<p><a href="screenshots/21-180346-full.png">Open full portal
+capture</a></p>
+<h3 id="57-tags-review-and-deployment">5.7 Tags, review and
+deployment</h3>
+<p>Click Next: Tags. Enter all four tags and retain all three selected
+resources. Click Next: Review + create, inspect configuration, and click
+Create. The basic-authentication warning is expected; leave basic auth
+disabled. Wait for the successful deployment screen, expand
+<strong>Deployment details</strong>, click <strong>Go to
+resource</strong>.</p>
+<p><strong>Screenshot 22 — Function App: begin entering
+tags</strong></p>
+<p><a href="screenshots/22-180813-full.png"><img
+src="screenshots/22-180813-focus.png"
+alt="Function App: begin entering tags" /></a></p>
+<p><a href="screenshots/22-180813-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 23 — Function App: completed tags</strong></p>
+<p><a href="screenshots/23-181156-full.png"><img
+src="screenshots/23-181156-focus.png"
+alt="Function App: completed tags" /></a></p>
+<p><a href="screenshots/23-181156-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 24 — Function App: Review and create</strong></p>
+<p><a href="screenshots/24-181258-full.png"><img
+src="screenshots/24-181258-focus.png"
+alt="Function App: Review and create" /></a></p>
+<p><a href="screenshots/24-181258-full.png">Open full portal
+capture</a></p>
+<p><strong>Function App review — focused detail 1</strong></p>
+<p><img src="screenshots/24-181258-detail-1.png"
+alt="Function App review detail 1" /></p>
+<p><strong>Function App review — focused detail 2</strong></p>
+<p><img src="screenshots/24-181258-detail-2.png"
+alt="Function App review detail 2" /></p>
+<p><strong>Function App review — focused detail 3</strong></p>
+<p><img src="screenshots/24-181258-detail-3.png"
+alt="Function App review detail 3" /></p>
+<p><strong>Screenshot 25 — Function App: deployment
+successful</strong></p>
+<p><a href="screenshots/25-181759-full.png"><img
+src="screenshots/25-181759-focus.png"
+alt="Function App: deployment successful" /></a></p>
+<p><a href="screenshots/25-181759-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 26 — Expand completed deployment
+details</strong></p>
+<p><a href="screenshots/26-181958-full.png"><img
+src="screenshots/26-181958-focus.png"
+alt="Expand completed deployment details" /></a></p>
+<p><a href="screenshots/26-181958-full.png">Open full portal
+capture</a></p>
+<h3 id="58-verify-resources">5.8 Verify resources</h3>
+<p>In Function App Overview verify Running, Linux, East US, Flex
+Consumption, 512 MB. Click the resource group link in Essentials and
+open Resources. Initially five resources were visible; later an
+automatically created Smart Detection action group increased the list to
+six. Select Application Insights (purple icon with same name as app),
+Overview. Local authentication was disabled, Logs workspace linked.
+Click the workspace link to inspect Overview; status Active, East US,
+pay-as-you-go, different resource group. The default workspace is not
+proven exclusive to this POC.</p>
+<p><strong>Screenshot 27 — Function App Overview: runtime and
+hosting</strong></p>
+<p><a href="screenshots/27-182245-full.png"><img
+src="screenshots/27-182245-focus.png"
+alt="Function App Overview: runtime and hosting" /></a></p>
+<p><a href="screenshots/27-182245-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 28 — Resource group: initial five
+resources</strong></p>
+<p><a href="screenshots/28-182633-full.png"><img
+src="screenshots/28-182633-focus.png"
+alt="Resource group: initial five resources" /></a></p>
+<p><a href="screenshots/28-182633-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 29 — Application Insights: overview and
+metrics</strong></p>
+<p><a href="screenshots/29-182907-full.png"><img
+src="screenshots/29-182907-focus.png"
+alt="Application Insights: overview and metrics" /></a></p>
+<p><a href="screenshots/29-182907-full.png">Open full portal
+capture</a></p>
+<p><strong>Application Insights details — focused detail 1</strong></p>
+<p><img src="screenshots/29-182907-detail-1.png"
+alt="Application Insights details detail 1" /></p>
+<p><strong>Application Insights details — focused detail 2</strong></p>
+<p><img src="screenshots/29-182907-detail-2.png"
+alt="Application Insights details detail 2" /></p>
+<p><strong>Screenshot 30 — Log Analytics workspace: active and
+linked</strong></p>
+<p><a href="screenshots/30-183210-full.png"><img
+src="screenshots/30-183210-focus.png"
+alt="Log Analytics workspace: active and linked" /></a></p>
+<p><a href="screenshots/30-183210-full.png">Open full portal
+capture</a></p>
+<p><strong>Workspace essentials — focused detail 1</strong></p>
+<p><img src="screenshots/30-183210-detail-1.png"
+alt="Workspace essentials detail 1" /></p>
+<p><strong>Workspace essentials — focused detail 2</strong></p>
+<p><img src="screenshots/30-183210-detail-2.png"
+alt="Workspace essentials detail 2" /></p>
+<h2 id="6-wsl2-setup">6. WSL2 setup</h2>
+<p>Open VS Code connected to WSL Ubuntu, then Terminal → New Terminal.
+Work in the native Linux filesystem, not <code>/mnt/c</code> for project
+files.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> <span class="at">--version</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> python install 3.12</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> python find <span class="at">--managed-python</span> 3.12</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> version</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">func</span> <span class="at">--version</span></span></code></pre></div>
+<p>Versions observed: uv 0.13.13; Python 3.12.16; Azure CLI 2.94.1; Core
+Tools 4.17.0. Your installed versions may differ. Warnings about Windows
+pyenv shims on the WSL PATH did not prevent finding the native
+uv-managed Python.</p>
+<h3 id="61-install-azure-cli-if-missing">6.1 Install Azure CLI if
+missing</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://aka.ms/InstallAzureCLIDeb <span class="at">-o</span> /tmp/InstallAzureCLIDeb</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Review the downloaded official installation script first.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash /tmp/InstallAzureCLIDeb</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> version</span></code></pre></div>
+<h3 id="62-install-azure-functions-core-tools-v4-if-missing">6.2 Install
+Azure Functions Core Tools v4 if missing</h3>
+<p>Use the Microsoft package repository matching the Ubuntu version.
+Check <code>cat /etc/os-release</code> first; the following is for a
+supported Ubuntu release with the Microsoft repository available.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">.</span> /etc/os-release</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://packages.microsoft.com/keys/microsoft.asc <span class="kw">|</span> <span class="ex">gpg</span> <span class="at">--dearmor</span> <span class="kw">|</span> <span class="fu">sudo</span> tee /usr/share/keyrings/microsoft-functions.gpg <span class="op">&gt;</span>/dev/null</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;deb [arch=</span><span class="va">$(</span><span class="ex">dpkg</span> <span class="at">--print-architecture</span><span class="va">)</span><span class="st"> signed-by=/usr/share/keyrings/microsoft-functions.gpg] https://packages.microsoft.com/repos/microsoft-ubuntu-</span><span class="va">${VERSION_CODENAME}</span><span class="st">-prod </span><span class="va">${VERSION_CODENAME}</span><span class="st"> main&quot;</span> <span class="kw">|</span> <span class="fu">sudo</span> tee /etc/apt/sources.list.d/azure-functions.list</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install azure-functions-core-tools-4</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">func</span> <span class="at">--version</span></span></code></pre></div>
+<p>The installation method and supported distribution can be checked at
+the official links at the end. Native executables verified:
+<code>/usr/bin/az</code>, <code>/usr/bin/func</code>. uv is used for
+Python environments and dependencies, not system packages.</p>
+<h2 id="7-azure-cli-authentication-in-wsl2">7. Azure CLI authentication
+in WSL2</h2>
+<p>Run <code>az account show --output table</code>. If not logged in,
+start interactive login using the tenant shown in the Azure Portal
+(Microsoft Entra ID → Overview → Tenant ID).</p>
+<p>During this POC <code>az login --use-device-code</code> failed with
+AADSTS530035 (blocked by security defaults), although the browser showed
+a sign-in success page. Do not disable security defaults. Regular
+browser login initially failed with
+<code>gio: Operation not supported</code>, and Windows default browser
+opened Chrome instead of the Firefox session.</p>
+<p>Working Firefox launcher solution (assumes Firefox installed at the
+standard Windows location; adjust if needed):</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.local/bin</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> ~/.local/bin/firefox-wsl <span class="op">&lt;&lt;&#39;SCRIPT&#39;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="st">#!/bin/bash</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="st">exec &quot;/mnt/c/Program Files/Mozilla Firefox/firefox.exe&quot; &quot;$@&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">SCRIPT</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x ~/.local/bin/firefox-wsl</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">BROWSER</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/.local/bin/firefox-wsl&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">read</span> <span class="at">-rp</span> <span class="st">&#39;Azure tenant ID: &#39;</span> <span class="va">TENANT_ID</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> login <span class="at">--tenant</span> <span class="st">&quot;</span><span class="va">$TENANT_ID</span><span class="st">&quot;</span></span></code></pre></div>
+<p>Complete interactive sign-in in Firefox and wait for the localhost
+success page. In WSL terminal select <code>irshad-ai-research</code>
+(Enter if already the default). Verify and select it:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> account set <span class="at">--subscription</span> irshad-ai-research</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> account show <span class="at">--query</span> <span class="st">&#39;{Name:name,State:state}&#39;</span> <span class="at">-o</span> table</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> resource list <span class="at">-g</span> rg-poc-azure-functions-python <span class="at">--query</span> <span class="st">&#39;[].{Name:name,Type:type,Location:location}&#39;</span> <span class="at">-o</span> table</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> resource show <span class="at">-g</span> rg-poc-azure-functions-python <span class="at">--resource-type</span> Microsoft.Web/sites <span class="at">-n</span> func-poc-python-001 <span class="at">--query</span> <span class="st">&#39;{Name:name,State:properties.state,Hostname:properties.defaultHostName}&#39;</span> <span class="at">-o</span> table</span></code></pre></div>
+<p>The original <code>az functionapp show</code> query displayed only
+the name in the POC; the generic ARM resource query above uses property
+paths explicitly. Do not assume blank columns mean the resource is
+stopped.</p>
+<h2 id="8-build-python-http-function-locally-using-uv">8. Build Python
+HTTP function locally using uv</h2>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/projects/ird-projects/de-ds-ai-automation/azure</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> poc_azure_functions_python</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> poc_azure_functions_python</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Use a fresh empty directory for initialization.</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="ex">func</span> init . <span class="at">--worker-runtime</span> python <span class="at">--model</span> V2</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> init <span class="at">--python</span> 3.12 <span class="at">--bare</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add azure-functions</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">--version</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run func new <span class="at">--name</span> HttpExample <span class="at">--template</span> <span class="st">&#39;HTTP trigger&#39;</span> <span class="at">--authlevel</span> function</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> export <span class="at">--format</span> requirements-txt <span class="at">--no-dev</span> <span class="at">--no-hashes</span> <span class="at">--no-emit-project</span> <span class="at">--output-file</span> requirements.txt</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-la</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> function_app.py</span></code></pre></div>
+<p>If a project already has <code>pyproject.toml</code>, do not
+initialize it twice. Files verified include <code>.venv</code>,
+<code>function_app.py</code>, <code>host.json</code>,
+<code>local.settings.json</code>, <code>pyproject.toml</code>,
+<code>requirements.txt</code>, <code>uv.lock</code>. The generated
+Python v2 function behaves as follows (equivalent example):</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> azure.functions <span class="im">as</span> func</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> func.FunctionApp()</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="at">@app.route</span>(route<span class="op">=</span><span class="st">&quot;HttpExample&quot;</span>, auth_level<span class="op">=</span>func.AuthLevel.FUNCTION)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> HttpExample(req: func.HttpRequest) <span class="op">-&gt;</span> func.HttpResponse:</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    logging.info(<span class="st">&#39;Python HTTP trigger function processed a request.&#39;</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> req.params.get(<span class="st">&#39;name&#39;</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> name:</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>            body <span class="op">=</span> req.get_json()</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">ValueError</span>:</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">pass</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">isinstance</span>(body, <span class="bu">dict</span>):</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>                name <span class="op">=</span> body.get(<span class="st">&#39;name&#39;</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> name:</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> func.HttpResponse(<span class="ss">f&quot;Hello, </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">. This HTTP triggered function executed successfully.&quot;</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> func.HttpResponse(</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;This HTTP triggered function executed successfully. Pass a name in the query string or in the request body for a personalized response.&#39;</span>,</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>        status_code<span class="op">=</span><span class="dv">200</span>,</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
+<p>The equivalent snippet adds a dictionary type check for non-object
+JSON; the screenshots used the original generated template. No change to
+the tested deployed function is implied.</p>
+<h2 id="9-local-testing">9. Local testing</h2>
+<p>Terminal 1, in project directory:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run func start</span></code></pre></div>
+<p>Expected URL: <code>http://localhost:7071/api/HttpExample</code>. If
+the port is occupied use <code>uv run func start --port 7072</code> and
+adjust all test URLs. Keep Terminal 1 running and open Terminal 2 with
+the terminal panel <strong>+</strong> button.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-i</span> <span class="st">&#39;http://localhost:7071/api/HttpExample?name=Irshad&#39;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-i</span> <span class="at">-X</span> POST <span class="st">&#39;http://localhost:7071/api/HttpExample&#39;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="at">-d</span> <span class="st">&#39;{&quot;name&quot;:&quot;Irshad&quot;}&#39;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-i</span> <span class="st">&#39;http://localhost:7071/api/HttpExample&#39;</span></span></code></pre></div>
+<p>Observed results: all three HTTP 200. First two returned
+<code>Hello, Irshad. This HTTP triggered function executed successfully.</code>
+The third returned the default message with instructions to supply a
+name. Local key authorization is normally not enforced without
+explicitly enabling it.</p>
+<p><strong>Observed warning:</strong>
+<code>Unable to access AzureWebJobsStorage</code> / process unhealthy,
+although all HTTP tests succeeded. Likely local storage configuration or
+unavailable Azurite; the exact cause was not confirmed. If a
+storage-dependent trigger is added, configure and start Azurite or an
+appropriate dedicated storage connection. When using Azurite, local
+<code>AzureWebJobsStorage=UseDevelopmentStorage=true</code> must
+correspond to an active emulator. Never publish emulator settings to
+Azure; preserve cloud managed identity configuration. The warning did
+not block this HTTP-only POC.</p>
+<p><strong>Screenshot 31 — Local Functions runtime welcome page
+(localhost, not Portal)</strong></p>
+<p><a href="screenshots/31-191957-full.png"><img
+src="screenshots/31-191957-full.png"
+alt="Local Functions runtime welcome page (localhost, not Portal)" /></a></p>
+<h2
+id="10-deploy-python-application-to-the-existing-azure-function-app">10.
+Deploy Python application to the existing Azure Function App</h2>
+<p>Stop the local server with Ctrl+C. In the project directory, add
+exclusions (keep existing <code>.funcignore</code> entries):</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;&gt;</span> .funcignore <span class="op">&lt;&lt;&#39;IGNORE&#39;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">.venv/</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">.vscode/</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">.git/</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="st">.gitignore</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="st">__pycache__/</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="st">.pytest_cache/</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="st">local.settings.json</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="st">.env</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="st">.env.*</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="op">IGNORE</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> export <span class="at">--format</span> requirements-txt <span class="at">--no-dev</span> <span class="at">--no-hashes</span> <span class="at">--no-emit-project</span> <span class="at">--output-file</span> requirements.txt</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> account show <span class="at">--query</span> <span class="st">&#39;{Name:name,State:state}&#39;</span> <span class="at">-o</span> table</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run func azure functionapp publish func-poc-python-001</span></code></pre></div>
+<p>Remote build packages the app and installs requirements for Azure. Do
+not use a local-settings publishing option or enable basic
+authentication just to publish. Do not commit keys, connection strings,
+<code>.env</code> or local.settings.json.</p>
+<p><strong>Observed deployment issue:</strong> Kudu post-build
+validation, ZIP creation and upload succeeded. Pipeline detected
+<code>HttpExample</code>, but the final health check of
+<code>/admin/host/status</code> returned repeated 403 Forbidden. Exact
+cause not verified. The following independent checks confirmed
+deployment and runtime success, so no redeployment or security weakening
+was needed.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> functionapp function list <span class="at">-g</span> rg-poc-azure-functions-python <span class="at">-n</span> func-poc-python-001 <span class="at">--query</span> <span class="st">&#39;[].{Name:name}&#39;</span> <span class="at">-o</span> table</span></code></pre></div>
+<p>Actual output: <code>func-poc-python-001/HttpExample</code>. Portal →
+Resource groups → POC group → Function App (not Insights) → Overview →
+Functions → refresh → HttpExample. The Code + Test tab displayed the
+source code and connected logs.</p>
+<p><strong>Screenshot 32 — Deployed HttpExample: Code +
+Test</strong></p>
+<p><a href="screenshots/32-192853-full.png"><img
+src="screenshots/32-192853-focus.png"
+alt="Deployed HttpExample: Code + Test" /></a></p>
+<p><a href="screenshots/32-192853-full.png">Open full portal
+capture</a></p>
+<h2 id="11-test-azure-hosted-function-via-portal">11. Test Azure-hosted
+function via Portal</h2>
+<p>Open HttpExample → Code + Test → Test/Run.</p>
+<p>GET: HTTP method GET, select <strong>default (Function key)</strong>
+if available, query name <code>name</code> and value
+<code>Irshad</code>, no body. Click Run. Actual response 200,
+personalized greeting.</p>
+<p>POST: Select Input, POST, default Function key, clear query
+parameters, header <code>Content-Type: application/json</code>, enter
+body:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;name&quot;</span><span class="fu">:</span><span class="st">&quot;Azure Cloud&quot;</span><span class="fu">}</span></span></code></pre></div>
+<p>Click Run. Actual response HTTP 200:
+<code>Hello, Azure Cloud. This HTTP triggered function executed successfully.</code>
+Prefer the scoped function key rather than master key; the actual
+initial Test/Run panel showed the master key option before switching to
+the default function key. Never share keys.</p>
+<p>Click Close → Invocations → Refresh. Click a timestamp to view
+invocation details. Early snapshot: 1 success, 0 errors, 88 ms request
+duration, logged function execution duration 16 ms. Additional telemetry
+appeared later.</p>
+<p><strong>Screenshot 33 — Test/Run input: initial panel (use default
+function key for subsequent tests)</strong></p>
+<p><a href="screenshots/33-193221-full.png"><img
+src="screenshots/33-193221-full.png"
+alt="Test/Run input: initial panel (use default function key for subsequent tests)" /></a></p>
+<p><strong>Screenshot 34 — Test/Run output: HTTP 200, Hello
+Irshad</strong></p>
+<p><a href="screenshots/34-193400-full.png"><img
+src="screenshots/34-193400-focus.png"
+alt="Test/Run output: HTTP 200, Hello Irshad" /></a></p>
+<p><a href="screenshots/34-193400-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 35 — Prepare POST headers and default function
+key</strong></p>
+<p><a href="screenshots/35-193545-full.png"><img
+src="screenshots/35-193545-full.png"
+alt="Prepare POST headers and default function key" /></a></p>
+<p><strong>Screenshot 36 — POST: JSON body and Content-Type
+header</strong></p>
+<p><a href="screenshots/36-193651-full.png"><img
+src="screenshots/36-193651-full.png"
+alt="POST: JSON body and Content-Type header" /></a></p>
+<p><strong>Screenshot 37 — POST output: HTTP 200, Hello Azure
+Cloud</strong></p>
+<p><a href="screenshots/37-193709-full.png"><img
+src="screenshots/37-193709-focus.png"
+alt="POST output: HTTP 200, Hello Azure Cloud" /></a></p>
+<p><a href="screenshots/37-193709-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 38 — Invocations: one recorded success, zero
+errors</strong></p>
+<p><a href="screenshots/38-193807-full.png"><img
+src="screenshots/38-193807-focus.png"
+alt="Invocations: one recorded success, zero errors" /></a></p>
+<p><a href="screenshots/38-193807-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 39 — Invocation details: successful execution
+logs</strong></p>
+<p><a href="screenshots/39-193854-full.png"><img
+src="screenshots/39-193854-focus.png"
+alt="Invocation details: successful execution logs" /></a></p>
+<p><a href="screenshots/39-193854-full.png">Open full portal
+capture</a></p>
+<h2 id="12-external-rest-api-testing-via-wsl2">12. External REST API
+testing via WSL2</h2>
+<p>Use the same terminal throughout because shell variables are local to
+that session.</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="va">HOST</span><span class="op">=</span><span class="va">$(</span><span class="ex">az</span> resource show <span class="at">-g</span> rg-poc-azure-functions-python <span class="at">--resource-type</span> Microsoft.Web/sites <span class="at">-n</span> func-poc-python-001 <span class="at">--query</span> <span class="st">&#39;properties.defaultHostName&#39;</span> <span class="at">-o</span> tsv<span class="va">)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="va">FUNCTION_URL</span><span class="op">=</span><span class="st">&quot;https://</span><span class="va">${HOST}</span><span class="st">/api/HttpExample&quot;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$FUNCTION_URL</span><span class="st">&quot;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="va">FUNCTION_KEY</span><span class="op">=</span><span class="va">$(</span><span class="ex">az</span> functionapp function keys list <span class="at">-g</span> rg-poc-azure-functions-python <span class="at">-n</span> func-poc-python-001 <span class="at">--function-name</span> HttpExample <span class="at">--query</span> <span class="st">&#39;default&#39;</span> <span class="at">-o</span> tsv<span class="va">)</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">-n</span> <span class="st">&quot;</span><span class="va">$FUNCTION_KEY</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">&#39;Function access key retrieved successfully.&#39;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">&#39;ERROR: Key is empty; verify function and permissions before testing.&#39;</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
+<p>The command intentionally does not print the key. Never include the
+secret in terminal screenshots, logs, documentation or recordings.
+Continue only if the key is nonempty.</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-i</span> <span class="at">-H</span> <span class="st">&quot;x-functions-key: </span><span class="va">$FUNCTION_KEY</span><span class="st">&quot;</span> <span class="st">&quot;</span><span class="va">${FUNCTION_URL}</span><span class="st">?name=Irshad&quot;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-i</span> <span class="at">-X</span> POST <span class="at">-H</span> <span class="st">&quot;x-functions-key: </span><span class="va">$FUNCTION_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="at">-d</span> <span class="st">&#39;{&quot;name&quot;:&quot;Azure REST API&quot;}&#39;</span> <span class="st">&quot;</span><span class="va">$FUNCTION_URL</span><span class="st">&quot;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-i</span> <span class="st">&quot;</span><span class="va">${FUNCTION_URL}</span><span class="st">?name=Irshad&quot;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">unset</span> <span class="va">FUNCTION_KEY</span></span></code></pre></div>
+<p>Actual results: authenticated GET and POST returned 200;
+unauthenticated GET returned 401 Unauthorized as expected. No function
+key is included in this guide. The host URL is discovered dynamically
+instead of hardcoded; the original endpoint is no longer expected to
+work after cleanup.</p>
+<h2 id="13-application-insights-and-kql">13. Application Insights and
+KQL</h2>
+<p>Azure Portal → Resource group → <code>func-poc-python-001</code> of
+type Application Insights → Logs. Close the query selection overlay if
+it opens. Select KQL mode. Paste and run each query separately. Use the
+Application Insights resource scope; workspace-scoped queries can use
+differently named tables and columns.</p>
+<h3 id="query-1--recent-requests">Query 1 — Recent requests</h3>
+<pre class="kusto"><code>requests
+| where timestamp &gt; ago(1h)
+| project timestamp, name, resultCode, success, duration
+| order by timestamp desc</code></pre>
+<p>Five records, all HttpExample, HTTP 200, success True. Actual
+durations in ms (chronological): 87.9962, 380.274, 8.4425, 101.7809,
+189.003.</p>
+<p><strong>Screenshot 40 — KQL query 1: recent HTTP
+requests</strong></p>
+<p><a href="screenshots/40-195052-full.png"><img
+src="screenshots/40-195052-focus.png"
+alt="KQL query 1: recent HTTP requests" /></a></p>
+<p><a href="screenshots/40-195052-full.png">Open full portal
+capture</a></p>
+<h3 id="query-2--successfailure-summary">Query 2 — Success/failure
+summary</h3>
+<pre class="kusto"><code>requests
+| where timestamp &gt; ago(1h)
+| summarize TotalRequests=count(), SuccessfulRequests=countif(success == true), FailedRequests=countif(success == false)</code></pre>
+<p>Actual: 5 total, 5 successful, 0 failed. This counts recorded rows,
+not a comprehensive traffic census if sampling applies. The intentional
+401 was not recorded as a function invocation in this dataset.</p>
+<p><strong>Screenshot 41 — KQL query 2: five successes, zero recorded
+failures</strong></p>
+<p><a href="screenshots/41-195127-full.png"><img
+src="screenshots/41-195127-focus.png"
+alt="KQL query 2: five successes, zero recorded failures" /></a></p>
+<p><a href="screenshots/41-195127-full.png">Open full portal
+capture</a></p>
+<h3 id="query-3--response-duration">Query 3 — Response duration</h3>
+<pre class="kusto"><code>requests
+| where timestamp &gt; ago(1h)
+| summarize AverageDuration=avg(duration), MinimumDuration=min(duration), MaximumDuration=max(duration)</code></pre>
+<p>Actual: average 153.49932 ms; min 8.4425 ms; max 380.274 ms. This
+small sample is not a benchmark or service-level guarantee.</p>
+<p><strong>Screenshot 42 — KQL query 3: response duration</strong></p>
+<p><a href="screenshots/42-195153-full.png"><img
+src="screenshots/42-195153-focus.png"
+alt="KQL query 3: response duration" /></a></p>
+<p><a href="screenshots/42-195153-full.png">Open full portal
+capture</a></p>
+<h3 id="query-4--python-logs">Query 4 — Python logs</h3>
+<pre class="kusto"><code>traces
+| where timestamp &gt; ago(1h)
+| where message contains &quot;HTTP trigger&quot;
+| project timestamp, message, severityLevel
+| order by timestamp desc</code></pre>
+<p>Five informational records (severityLevel 1) matching
+<code>Python HTTP trigger function processed a request.</code></p>
+<p><strong>Screenshot 43 — KQL query 4: Python informational
+traces</strong></p>
+<p><a href="screenshots/43-195225-full.png"><img
+src="screenshots/43-195225-focus.png"
+alt="KQL query 4: Python informational traces" /></a></p>
+<p><a href="screenshots/43-195225-full.png">Open full portal
+capture</a></p>
+<h3 id="query-5--request-volume-chart">Query 5 — Request volume
+chart</h3>
+<pre class="kusto"><code>requests
+| where timestamp &gt; ago(1h)
+| summarize RequestCount=count() by bin(timestamp, 5m)
+| render timechart</code></pre>
+<p>Actual buckets (IST, 18 Dec 2026): 01:00 = 1; 01:05 = 2; 01:10 = 1;
+01:15 = 1. Portal displayed UTC. Save results/screenshots before
+deleting the POC resource group. Allow ingestion delay if no rows appear
+immediately and widen time range if needed.</p>
+<p><strong>Screenshot 44 — KQL query 5: request-count
+timechart</strong></p>
+<p><a href="screenshots/44-195302-full.png"><img
+src="screenshots/44-195302-focus.png"
+alt="KQL query 5: request-count timechart" /></a></p>
+<p><a href="screenshots/44-195302-full.png">Open full portal
+capture</a></p>
+<h2 id="14-final-test-report">14. Final test report</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Test</th>
+<th>Observed result</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Local GET</td>
+<td>200 personalized greeting</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>Local POST</td>
+<td>200 JSON greeting</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>Local without name</td>
+<td>200 default message</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>Azure Portal GET</td>
+<td>200</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>Azure Portal POST</td>
+<td>200</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>External GET with function key</td>
+<td>200</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>External POST with function key</td>
+<td>200</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td>External GET without key</td>
+<td>401 (expected)</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td>KQL queries 1–5</td>
+<td>Executed, observed results above</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<h2 id="15-cleanup-permanent-only-after-retaining-required-evidence">15.
+Cleanup (permanent; only after retaining required evidence)</h2>
+<p>Portal → Resource groups → <code>rg-poc-azure-functions-python</code>
+→ Overview → Delete resource group. Verify six entries listed: Function
+App, hosting plan, storage account, Insights, managed identity, action
+group. Enter the precise POC group name and click Delete; confirm the
+action. Wait until the group disappears on refresh.</p>
+<p>Observed final screenshot: the POC group was no longer listed; only
+DefaultResourceGroup-EUS and NetworkWatcherRG remained. The dedicated
+POC cleanup was verified via Portal. CLI deletion is an alternative, not
+another required step:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> resource list <span class="at">--subscription</span> irshad-ai-research <span class="at">-g</span> rg-poc-azure-functions-python <span class="at">-o</span> table</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Review the list and confirm this dedicated group is safe to remove before executing:</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> group delete <span class="at">--subscription</span> irshad-ai-research <span class="at">--name</span> rg-poc-azure-functions-python <span class="at">--yes</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> group exists <span class="at">--subscription</span> irshad-ai-research <span class="at">--name</span> rg-poc-azure-functions-python</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="ex">az</span> resource list <span class="at">--subscription</span> irshad-ai-research <span class="at">--query</span> <span class="st">&#39;[].{Name:name,Type:type,ResourceGroup:resourceGroup}&#39;</span> <span class="at">-o</span> table</span></code></pre></div>
+<p>Expected group exists output: <code>false</code>. This exact CLI
+verification was not shown in the final screenshot. Retain
+DefaultResourceGroup-EUS until checking whether the workspace has other
+connected applications, agents, diagnostic sources, retention
+commitments or data needed by other users. Retain NetworkWatcherRG. Do
+not mass-delete groups, and do not assume subscription-wide zero costs:
+storage, telemetry, residual resources and previous usage may generate
+charges. Review Azure Cost Management → Cost analysis.</p>
+<p><strong>Screenshot 45 — Delete resource group: review six dependent
+resources</strong></p>
+<p><a href="screenshots/45-195538-full.png"><img
+src="screenshots/45-195538-focus.png"
+alt="Delete resource group: review six dependent resources" /></a></p>
+<p><a href="screenshots/45-195538-full.png">Open full portal
+capture</a></p>
+<p><strong>Screenshot 46 — Cleanup verified: dedicated POC group no
+longer listed</strong></p>
+<p><a href="screenshots/46-195738-full.png"><img
+src="screenshots/46-195738-focus.png"
+alt="Cleanup verified: dedicated POC group no longer listed" /></a></p>
+<p><a href="screenshots/46-195738-full.png">Open full portal
+capture</a></p>
+<h2 id="16-troubleshooting-summary">16. Troubleshooting summary</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Observed issue</th>
+<th>Resolution or outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>az</code> / <code>func</code> command not found</td>
+<td>Installed native CLI and Core Tools v4; versions verified</td>
+</tr>
+<tr class="even">
+<td>Windows pyenv shim lookup warning</td>
+<td>Native Python 3.12 found by uv; warning did not block work</td>
+</tr>
+<tr class="odd">
+<td>Not logged in</td>
+<td>Interactive tenant-specific Azure login</td>
+</tr>
+<tr class="even">
+<td>AADSTS530035 device code blocked</td>
+<td>Use regular browser login; security defaults retained</td>
+</tr>
+<tr class="odd">
+<td>WSL gio browser launch failed / Chrome opened instead of
+Firefox</td>
+<td>Firefox launcher and BROWSER variable, followed by tenant-specific
+login</td>
+</tr>
+<tr class="even">
+<td>Function App state/hostname columns blank</td>
+<td>Use ARM properties query; portal running state separately
+observed</td>
+</tr>
+<tr class="odd">
+<td>Local AzureWebJobsStorage unhealthy</td>
+<td>HTTP tests passed; storage warning root cause not established;
+configure emulator/local storage if needed</td>
+</tr>
+<tr class="even">
+<td>Publish health endpoint 403 Forbidden</td>
+<td>Validate function listing, portal code and actual requests;
+successful, exact root cause unconfirmed</td>
+</tr>
+<tr class="odd">
+<td>Access key not displayed</td>
+<td>Shell substitution holds value; check nonempty without printing;
+curl authenticated successfully</td>
+</tr>
+<tr class="even">
+<td>No-key request 401</td>
+<td>Expected security behavior; passed</td>
+</tr>
+<tr class="odd">
+<td>Invocation count initially low</td>
+<td>Later Application Insights data showed five successful records</td>
+</tr>
+</tbody>
+</table>
+<h2 id="17-what-you-learned-and-next-extensions">17. What you learned
+and next extensions</h2>
+<ul>
+<li>Serverless hosting, HTTP trigger and Python decorator model; local
+tests and deployment workflow.</li>
+<li>Role-based authentication with managed identity versus API access
+key authentication.</li>
+<li>Resource provisioning, tagging, configuration, verifying resources
+through Portal and CLI.</li>
+<li>Azure CLI interactive authentication and security policy
+troubleshooting in WSL2.</li>
+<li>KQL filtering, aggregation, performance analysis and charts,
+telemetry correlation.</li>
+<li>Safe targeted cleanup and the distinction between deleting POC
+resources and subscription-wide billing.</li>
+<li>Optional next exercises: Blob/Queue trigger, timer trigger, Cosmos
+DB binding, Entra-protected API, API Management, CI/CD, load testing,
+alerts and infrastructure as code. These extensions were not implemented
+in this POC.</li>
+</ul>
+<h2 id="18-screenshot-reference-index">18. Screenshot reference
+index</h2>
+<p>The illustrated guide includes 46 sequential captures: 45 Azure
+Portal captures and one local runtime welcome page. Original browser
+account headers are excluded. The captures show the actual POC, not
+regenerated portal mockups. The resource-group screenshot shows the
+completed group, not the initial creation form. The GET test input
+fields are described in the guide; the first captured Test/Run panel
+shows POST.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Screenshot</th>
+<th>Visual checkpoint</th>
+<th>Full capture</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>Open the newly created resource group</td>
+<td><a href="screenshots/01-164714-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>Find Storage accounts in Azure search</td>
+<td><a href="screenshots/02-164943-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>Storage account: Basics</td>
+<td><a href="screenshots/03-165211-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>Storage: Advanced</td>
+<td><a href="screenshots/04-165934-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>Storage: Networking</td>
+<td><a href="screenshots/05-170449-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>Storage: Data protection</td>
+<td><a href="screenshots/06-170932-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>Storage: Security</td>
+<td><a href="screenshots/07-171503-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td>Storage: Encryption</td>
+<td><a href="screenshots/08-171941-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>09</td>
+<td>Storage: Tags</td>
+<td><a href="screenshots/09-172258-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Storage: Review and create</td>
+<td><a href="screenshots/10-173121-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Storage: Deployment in progress</td>
+<td><a href="screenshots/11-173405-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Storage account: Overview</td>
+<td><a href="screenshots/12-173531-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Choose Flex Consumption hosting</td>
+<td><a href="screenshots/13-173844-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>Function App: Basics</td>
+<td><a href="screenshots/14-174101-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>Function App: Storage</td>
+<td><a href="screenshots/15-174403-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>Function App: Networking</td>
+<td><a href="screenshots/16-174747-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>Function App: Monitoring</td>
+<td><a href="screenshots/17-174950-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>Function App: Durable Functions</td>
+<td><a href="screenshots/18-175243-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>Function App: Deployment</td>
+<td><a href="screenshots/19-175609-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>Authentication initially using Secrets (change these)</td>
+<td><a href="screenshots/20-175933-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>Authentication with managed identity and minimum roles</td>
+<td><a href="screenshots/21-180346-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>Function App: begin entering tags</td>
+<td><a href="screenshots/22-180813-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>Function App: completed tags</td>
+<td><a href="screenshots/23-181156-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>24</td>
+<td>Function App: Review and create</td>
+<td><a href="screenshots/24-181258-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>25</td>
+<td>Function App: deployment successful</td>
+<td><a href="screenshots/25-181759-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>26</td>
+<td>Expand completed deployment details</td>
+<td><a href="screenshots/26-181958-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td>Function App Overview: runtime and hosting</td>
+<td><a href="screenshots/27-182245-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td>Resource group: initial five resources</td>
+<td><a href="screenshots/28-182633-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>29</td>
+<td>Application Insights: overview and metrics</td>
+<td><a href="screenshots/29-182907-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>Log Analytics workspace: active and linked</td>
+<td><a href="screenshots/30-183210-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>31</td>
+<td>Local Functions runtime welcome page (localhost, not Portal)</td>
+<td><a href="screenshots/31-191957-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>32</td>
+<td>Deployed HttpExample: Code + Test</td>
+<td><a href="screenshots/32-192853-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>33</td>
+<td>Test/Run input: initial panel (use default function key for
+subsequent tests)</td>
+<td><a href="screenshots/33-193221-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>34</td>
+<td>Test/Run output: HTTP 200, Hello Irshad</td>
+<td><a href="screenshots/34-193400-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>35</td>
+<td>Prepare POST headers and default function key</td>
+<td><a href="screenshots/35-193545-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>36</td>
+<td>POST: JSON body and Content-Type header</td>
+<td><a href="screenshots/36-193651-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>37</td>
+<td>POST output: HTTP 200, Hello Azure Cloud</td>
+<td><a href="screenshots/37-193709-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>38</td>
+<td>Invocations: one recorded success, zero errors</td>
+<td><a href="screenshots/38-193807-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>39</td>
+<td>Invocation details: successful execution logs</td>
+<td><a href="screenshots/39-193854-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>40</td>
+<td>KQL query 1: recent HTTP requests</td>
+<td><a href="screenshots/40-195052-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>41</td>
+<td>KQL query 2: five successes, zero recorded failures</td>
+<td><a href="screenshots/41-195127-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>42</td>
+<td>KQL query 3: response duration</td>
+<td><a href="screenshots/42-195153-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>43</td>
+<td>KQL query 4: Python informational traces</td>
+<td><a href="screenshots/43-195225-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>44</td>
+<td>KQL query 5: request-count timechart</td>
+<td><a href="screenshots/44-195302-full.png">Open</a></td>
+</tr>
+<tr class="odd">
+<td>45</td>
+<td>Delete resource group: review six dependent resources</td>
+<td><a href="screenshots/45-195538-full.png">Open</a></td>
+</tr>
+<tr class="even">
+<td>46</td>
+<td>Cleanup verified: dedicated POC group no longer listed</td>
+<td><a href="screenshots/46-195738-full.png">Open</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="19-official-documentation">19. Official documentation</h2>
+<ul>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/create-first-function-cli-python">Create
+a Python Azure Function using CLI</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-run-local">Azure
+Functions Core Tools local development</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python">Python
+developer guide</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan">Flex
+Consumption plan</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-how-to">Flex
+Consumption configuration</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/python-build-options">Python
+deployment build options</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-linux">Azure
+CLI installation on Linux</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli-interactively">Azure
+CLI interactive login</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger">Azure
+Functions HTTP trigger</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/function-keys-how-to">Function
+access keys</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/security-concepts">Azure
+Functions security</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-functions/analyze-telemetry-data">Analyze
+Application Insights telemetry</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/delete-resource-group">Azure
+resource group deletion</a></li>
+<li><a
+href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/delete-workspace">Log
+Analytics workspace deletion/recovery</a></li>
+<li><a href="https://docs.astral.sh/uv/">uv documentation</a></li>
+</ul>
+<p><strong>Final status:</strong> POC implementation successful; 8/8 API
+tests and 5/5 KQL queries passed; six-resource dedicated group removed
+as verified in Azure Portal. Default workspace and Network Watcher
+groups retained for separate review.</p>
+</body>
+</html>
